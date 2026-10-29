@@ -1,237 +1,283 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>junkthatcar.pro — System Architecture</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'JetBrains Mono', monospace;
-      background: #020617;
-      min-height: 100vh;
-      padding: 2rem;
-      color: white;
-    }
-    .container { max-width: 1100px; margin: 0 auto; }
-    .header { margin-bottom: 2rem; }
-    .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
-    .pulse-dot { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; animation: pulse 2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
-    .subtitle { color: #94a3b8; font-size: 0.875rem; margin-left: 1.75rem; }
-    .diagram-container {
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 1rem;
-      border: 1px solid #1e293b;
-      padding: 1.5rem;
-      overflow-x: auto;
-    }
-    svg { width: 100%; min-width: 950px; display: block; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 2rem; }
-    .card { background: rgba(15, 23, 42, 0.5); border-radius: 0.75rem; border: 1px solid #1e293b; padding: 1.25rem; }
-    .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .card-dot.cyan { background: #22d3ee; }
-    .card-dot.emerald { background: #34d399; }
-    .card-dot.amber { background: #fbbf24; }
-    .card h3 { font-size: 0.875rem; font-weight: 600; }
-    .card ul { list-style: none; color: #94a3b8; font-size: 0.75rem; }
-    .card li { margin-bottom: 0.375rem; }
-    .footer { text-align: center; margin-top: 1.5rem; color: #475569; font-size: 0.75rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>junkthatcar.pro — Full Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'JetBrains Mono', monospace; background: #020617; min-height: 100vh; padding: 2rem; color: white; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .header { margin-bottom: 2rem; }
+  .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+  .pulse-dot { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+  .subtitle { color: #94a3b8; font-size: 0.875rem; margin-left: 1.75rem; }
+  h2 { font-size: 1rem; font-weight: 600; margin: 2.5rem 0 1rem; color: #e2e8f0; }
+  h2 .num { color: #22d3ee; margin-right: 0.5rem; }
+  .diagram-container { background: rgba(15,23,42,0.5); border-radius: 1rem; border: 1px solid #1e293b; padding: 1.5rem; overflow-x: auto; margin-bottom: 1rem; }
+  svg { width: 100%; min-width: 900px; display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .card { background: rgba(15,23,42,0.5); border-radius: 0.75rem; border: 1px solid #1e293b; padding: 1.25rem; }
+  .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .card-dot.cyan { background: #22d3ee; } .card-dot.emerald { background: #34d399; }
+  .card-dot.violet { background: #a78bfa; } .card-dot.amber { background: #fbbf24; }
+  .card-dot.rose { background: #fb7185; } .card-dot.slate { background: #94a3b8; }
+  .card h3 { font-size: 0.875rem; font-weight: 600; }
+  .card ul { list-style: none; color: #94a3b8; font-size: 0.72rem; line-height: 1.55; }
+  .card li { margin-bottom: 0.375rem; }
+  .card li b { color: #cbd5e1; font-weight: 600; }
+  .footer { text-align: center; margin-top: 2rem; color: #475569; font-size: 0.75rem; }
+  .note { color: #94a3b8; font-size: 0.75rem; margin: 0 0 1rem 0; line-height: 1.6; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="header-row">
-        <div class="pulse-dot"></div>
-        <h1>junkthatcar.pro — System Architecture</h1>
-      </div>
-      <p class="subtitle">Next.js 16 · Tailwind v4 · HubSpot CRM · AWS (planned)</p>
-    </div>
+<div class="container">
 
-    <div class="diagram-container">
-      <svg viewBox="0 0 1000 600">
-        <defs>
-          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
-          </marker>
-          <marker id="arrowhead-cyan" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" fill="#22d3ee" />
-          </marker>
-          <marker id="arrowhead-amber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" fill="#fbbf24" />
-          </marker>
-          <marker id="arrowhead-orange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" fill="#fb923c" />
-          </marker>
-          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
-          </pattern>
-        </defs>
-
-        <rect width="100%" height="100%" fill="url(#grid)" />
-
-        <!-- AWS Region Boundary -->
-        <rect x="200" y="30" width="610" height="390" rx="12" fill="rgba(251, 191, 36, 0.05)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
-        <text x="212" y="48" fill="#fbbf24" font-size="10" font-weight="600">AWS — us-west-2</text>
-
-        <!-- Users -->
-        <rect x="30" y="200" width="100" height="55" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
-        <text x="80" y="222" fill="white" font-size="11" font-weight="600" text-anchor="middle">Users</text>
-        <text x="80" y="240" fill="#94a3b8" font-size="9" text-anchor="middle">Browser / Mobile</text>
-
-        <!-- Route 53 -->
-        <rect x="230" y="200" width="100" height="55" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
-        <text x="280" y="222" fill="white" font-size="11" font-weight="600" text-anchor="middle">Route 53</text>
-        <text x="280" y="240" fill="#94a3b8" font-size="9" text-anchor="middle">DNS</text>
-
-        <!-- ACM SSL -->
-        <rect x="230" y="140" width="100" height="42" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
-        <text x="280" y="158" fill="white" font-size="10" font-weight="600" text-anchor="middle">ACM</text>
-        <text x="280" y="172" fill="#94a3b8" font-size="8" text-anchor="middle">SSL Certificate</text>
-
-        <!-- CloudFront -->
-        <rect x="370" y="200" width="110" height="55" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
-        <text x="425" y="222" fill="white" font-size="11" font-weight="600" text-anchor="middle">CloudFront</text>
-        <text x="425" y="240" fill="#94a3b8" font-size="9" text-anchor="middle">CDN (HTTPS)</text>
-
-        <!-- Next.js App Container — shows as frontend (cyan) since it's the UI layer -->
-        <rect x="530" y="120" width="220" height="200" rx="8" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
-        <text x="640" y="145" fill="white" font-size="12" font-weight="600" text-anchor="middle">Next.js 16 App</text>
-        <text x="640" y="162" fill="#94a3b8" font-size="9" text-anchor="middle">junkthatcar.pro</text>
-
-        <!-- Divider line inside Next.js box -->
-        <line x1="540" y1="175" x2="740" y2="175" stroke="#1e3a5f" stroke-width="1"/>
-
-        <!-- Static Pages (SSG) -->
-        <text x="640" y="193" fill="#22d3ee" font-size="9" font-weight="600" text-anchor="middle">Static Pages (SSG)</text>
-        <text x="640" y="210" fill="#94a3b8" font-size="8" text-anchor="middle">Home · About · FAQ · Reviews</text>
-        <text x="640" y="224" fill="#94a3b8" font-size="8" text-anchor="middle">Service Areas · Privacy · Terms</text>
-
-        <!-- API Route -->
-        <rect x="550" y="236" width="180" height="36" rx="4" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
-        <text x="640" y="253" fill="white" font-size="9" font-weight="600" text-anchor="middle">/api/quote</text>
-        <text x="640" y="265" fill="#94a3b8" font-size="7" text-anchor="middle">POST · zod validated</text>
-
-        <!-- Deployment note -->
-        <text x="640" y="295" fill="#fbbf24" font-size="7" text-anchor="middle">Deploy: Amplify / S3+Lambda (TBD)</text>
-
-        <!-- HubSpot CRM (External) -->
-        <rect x="830" y="200" width="140" height="65" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
-        <text x="900" y="225" fill="white" font-size="11" font-weight="600" text-anchor="middle">HubSpot CRM</text>
-        <text x="900" y="242" fill="#94a3b8" font-size="9" text-anchor="middle">Forms API</text>
-        <text x="900" y="256" fill="#f97316" font-size="7" text-anchor="middle">External Service</text>
-
-        <!-- Quote Form Component -->
-        <rect x="550" y="370" width="180" height="50" rx="6" fill="rgba(8, 51, 68, 0.3)" stroke="#22d3ee" stroke-width="1"/>
-        <text x="640" y="392" fill="white" font-size="10" font-weight="600" text-anchor="middle">QuoteForm</text>
-        <text x="640" y="408" fill="#94a3b8" font-size="8" text-anchor="middle">react-hook-form + zod</text>
-
-        <!-- ===== ARROWS ===== -->
-
-        <!-- Users → CloudFront (via Route 53) -->
-        <line x1="130" y1="227" x2="228" y2="227" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead-cyan)"/>
-        <text x="179" y="220" fill="#94a3b8" font-size="8" text-anchor="middle">HTTPS</text>
-        <line x1="330" y1="227" x2="368" y2="227" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead-cyan)"/>
-
-        <!-- Route 53 → ACM -->
-        <line x1="280" y1="198" x2="280" y2="184" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowhead-amber)"/>
-        <text x="294" y="194" fill="#94a3b8" font-size="7">DNS validation</text>
-
-        <!-- CloudFront → Next.js App -->
-        <line x1="480" y1="227" x2="528" y2="227" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead-cyan)"/>
-
-        <!-- Next.js App: SSG pages served from CDN edge -->
-        <line x1="530" y1="202" x2="482" y2="202" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,4" marker-end="url(#arrowhead-amber)"/>
-        <text x="506" y="196" fill="#fbbf24" font-size="7" text-anchor="middle">cache</text>
-
-        <!-- QuoteForm → /api/quote -->
-        <line x1="640" y1="370" x2="640" y2="274" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-
-        <!-- /api/quote → HubSpot -->
-        <line x1="730" y1="254" x2="828" y2="232" stroke="#fb923c" stroke-width="1.5" marker-end="url(#arrowhead-orange)"/>
-        <text x="779" y="238" fill="#fb923c" font-size="8">POST lead</text>
-
-        <!-- HubSpot → /api/quote (response) -->
-        <line x1="830" y1="248" x2="732" y2="260" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
-        <text x="770" y="270" fill="#94a3b8" font-size="7">response</text>
-
-        <!-- ===== LEGEND ===== -->
-        <text x="20" y="490" fill="white" font-size="10" font-weight="600">Legend</text>
-
-        <rect x="20" y="500" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
-        <text x="42" y="508" fill="#94a3b8" font-size="8">Frontend / App</text>
-
-        <rect x="160" y="500" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
-        <text x="182" y="508" fill="#94a3b8" font-size="8">API / Backend</text>
-
-        <rect x="300" y="500" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1"/>
-        <text x="322" y="508" fill="#94a3b8" font-size="8">AWS Service</text>
-
-        <rect x="440" y="500" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
-        <text x="462" y="508" fill="#94a3b8" font-size="8">External Service</text>
-
-        <line x1="20" y="524" x2="36" y2="524" stroke="#fb923c" stroke-width="1.5"/>
-        <text x="42" y="527" fill="#94a3b8" font-size="8">Data Flow</text>
-
-        <line x1="160" y="524" x2="176" y2="524" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3"/>
-        <text x="182" y="527" fill="#94a3b8" font-size="8">Response / Cache</text>
-
-        <rect x="300" y="518" width="16" height="10" rx="2" fill="transparent" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,4"/>
-        <text x="322" y="527" fill="#94a3b8" font-size="8">Region Boundary</text>
-      </svg>
-    </div>
-
-    <div class="cards">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot cyan"></div>
-          <h3>Frontend</h3>
-        </div>
-        <ul>
-          <li>• Next.js 16 App Router</li>
-          <li>• 8 static pages (SSG)</li>
-          <li>• Tailwind v4 — dark navy theme</li>
-          <li>• react-hook-form + zod</li>
-          <li>• Responsive mobile-first</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot emerald"></div>
-          <h3>Backend / API</h3>
-        </div>
-        <ul>
-          <li>• /api/quote — POST handler</li>
-          <li>• Zod server-side validation</li>
-          <li>• HubSpot Forms API integration</li>
-          <li>• Rate limiting (planned)</li>
-          <li>• Health check endpoint</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>Infrastructure (Planned)</h3>
-        </div>
-        <ul>
-          <li>• Route 53 — junkthatcar.pro</li>
-          <li>• CloudFront — CDN + HTTPS</li>
-          <li>• Amplify or S3+Lambda</li>
-          <li>• GitHub Actions CI/CD</li>
-          <li>• ACM SSL certificate</li>
-        </ul>
-      </div>
-    </div>
-
-    <p class="footer">
-      junkthatcar.pro · Next.js 16 + HubSpot CRM · Seattle, WA
-    </p>
+  <div class="header">
+    <div class="header-row"><div class="pulse-dot"></div><h1>junkthatcar.pro — Full Architecture</h1></div>
+    <p class="subtitle">junkthatcar.pro · Next.js 16 static export · S3 + CloudFront + WAF + viewer-request function · built Aug–Sep 2026</p>
   </div>
+
+  <h2><span class="num">01</span>System topology</h2>
+  <p class="note">Amber = AWS, cyan = code the browser executes, emerald = compute, rose = security, slate = external third party, violet = data stores. Read from the running system on 2026-10-29: distribution config, WAF ACLs, live headers.</p>
+  <div class="diagram-container">
+    <svg viewBox="0 0 1000 600">
+      <defs><marker id="ah" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#64748b"/></marker></defs>
+
+      <rect x="30" y="60" width="160" height="66" rx="10" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="110" y="88" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">Seller browser</text>
+      <text x="110" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">static HTML + form JS</text>
+
+      <rect x="240" y="60" width="150" height="66" rx="10" fill="rgba(251,113,133,0.10)" stroke="#fb7185" stroke-width="1.5"/>
+      <text x="315" y="88" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">WAF</text>
+      <text x="315" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">junkthatcar-rate-limit</text>
+
+      <rect x="430" y="60" width="160" height="66" rx="10" fill="rgba(251,191,36,0.10)" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="510" y="88" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">CloudFront</text>
+      <text x="510" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">E3TOY8FIAUC5VY · Class_100</text>
+
+      <rect x="630" y="60" width="180" height="66" rx="10" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="1.5"/>
+      <text x="720" y="82" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">clean-url-rewrite</text>
+      <text x="720" y="100" text-anchor="middle" fill="#94a3b8" font-size="10">viewer-request function</text>
+      <text x="720" y="116" text-anchor="middle" fill="#94a3b8" font-size="10">/get-quote → /get-quote.html</text>
+
+      <rect x="850" y="60" width="130" height="66" rx="10" fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="915" y="88" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">S3 bucket</text>
+      <text x="915" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">private · OAC</text>
+
+      <line x1="190" y1="93" x2="235" y2="93" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+      <line x1="390" y1="93" x2="425" y2="93" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+      <line x1="590" y1="93" x2="625" y2="93" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+      <line x1="810" y1="93" x2="845" y2="93" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+
+      <rect x="240" y="210" width="180" height="76" rx="10" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="330" y="236" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">Porkbun DNS</text>
+      <text x="330" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">apex + www</text>
+      <text x="330" y="270" text-anchor="middle" fill="#94a3b8" font-size="10">manual records</text>
+
+      <rect x="470" y="210" width="180" height="76" rx="10" fill="rgba(251,113,133,0.10)" stroke="#fb7185" stroke-width="1.5"/>
+      <text x="560" y="236" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">HubSpot</text>
+      <text x="560" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">portal 244881964</text>
+      <text x="560" y="270" text-anchor="middle" fill="#94a3b8" font-size="10">quote form → CRM</text>
+
+      <line x1="110" y1="126" x2="140" y2="205" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+      <line x1="110" y1="140" x2="465" y2="240" stroke="#fb7185" stroke-width="1.4" marker-end="url(#ah)"/>
+      <text x="240" y="196" fill="#fb7185" font-size="9">browser POST · no key</text>
+
+      <rect x="700" y="210" width="280" height="76" rx="10" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="840" y="236" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">ACM certificate</text>
+      <text x="840" y="254" text-anchor="middle" fill="#94a3b8" font-size="10">apex + www · TLS 1.2+</text>
+      <text x="840" y="270" text-anchor="middle" fill="#94a3b8" font-size="10">auto-renew</text>
+
+      <rect x="30" y="370" width="200" height="86" rx="10" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="130" y="396" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">GitHub (private)</text>
+      <text x="130" y="414" text-anchor="middle" fill="#94a3b8" font-size="10">mariorodriguezdeleon</text>
+      <text x="130" y="430" text-anchor="middle" fill="#94a3b8" font-size="10">/junkthatcar.pro · master</text>
+
+      <rect x="300" y="370" width="200" height="86" rx="10" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="1.5"/>
+      <text x="400" y="394" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">GitHub Actions</text>
+      <text x="400" y="412" text-anchor="middle" fill="#94a3b8" font-size="10">push → lint → build</text>
+      <text x="400" y="428" text-anchor="middle" fill="#94a3b8" font-size="10">s3 sync → invalidation</text>
+      <text x="400" y="444" text-anchor="middle" fill="#94a3b8" font-size="10">3 secrets present ✓</text>
+
+      <line x1="230" y1="413" x2="295" y2="413" stroke="#64748b" stroke-width="1.5" marker-end="url(#ah)"/>
+      <line x1="500" y1="413" x2="845" y2="130" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+      <text x="620" y="350" fill="#fbbf24" font-size="9">deploy (automated)</text>
+
+      <text x="30" y="530" fill="#475569" font-size="10">Not in the product: no server, no database, no accounts, no client portal, no analytics vendor.</text>
+      <text x="30" y="550" fill="#475569" font-size="10">The Next.js API route was removed at export time — /api/quote exists only in git history.</text>
+    </svg>
+  </div>
+
+  <h2><span class="num">02</span>Write path — one quote request, end to end</h2>
+  <p class="note">The only state-changing action. Twelve fields, client-side validation, a honeypot, and a submission straight to HubSpot from the browser.</p>
+  <div class="diagram-container">
+    <svg viewBox="0 0 1000 380">
+      <defs><marker id="ah2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#64748b"/></marker></defs>
+      <rect x="25" y="80" width="155" height="70" rx="9" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.4"/>
+      <text x="102" y="106" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">/get-quote</text>
+      <text x="102" y="124" text-anchor="middle" fill="#94a3b8" font-size="9">12 fields · client form</text>
+
+      <rect x="215" y="80" width="175" height="70" rx="9" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.4"/>
+      <text x="302" y="102" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">zod validation</text>
+      <text x="302" y="120" text-anchor="middle" fill="#94a3b8" font-size="9">name · email · phone · year/make/model</text>
+      <text x="302" y="134" text-anchor="middle" fill="#94a3b8" font-size="9">condition · address · zip · notes</text>
+
+      <rect x="425" y="80" width="200" height="70" rx="9" fill="rgba(251,113,133,0.10)" stroke="#fb7185" stroke-width="1.4"/>
+      <text x="525" y="106" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">POST hsforms v3</text>
+      <text x="525" y="124" text-anchor="middle" fill="#94a3b8" font-size="9">244881964 / 0314cb9d…</text>
+
+      <rect x="660" y="80" width="150" height="70" rx="9" fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="1.4"/>
+      <text x="735" y="106" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">HubSpot contact</text>
+      <text x="735" y="124" text-anchor="middle" fill="#94a3b8" font-size="9">+ notification</text>
+
+      <rect x="845" y="80" width="130" height="70" rx="9" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="1.4"/>
+      <text x="910" y="106" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">success card</text>
+      <text x="910" y="124" text-anchor="middle" fill="#94a3b8" font-size="9">inline message</text>
+
+      <line x1="180" y1="115" x2="210" y2="115" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah2)"/>
+      <line x1="390" y1="115" x2="420" y2="115" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah2)"/>
+      <line x1="625" y1="115" x2="655" y2="115" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah2)"/>
+      <line x1="810" y1="115" x2="840" y2="115" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah2)"/>
+
+      <rect x="425" y="230" width="360" height="80" rx="9" fill="rgba(251,113,133,0.10)" stroke="#fb7185" stroke-width="1.2"/>
+      <text x="605" y="254" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">Failure branch</text>
+      <text x="605" y="272" text-anchor="middle" fill="#94a3b8" font-size="9">validation error → field-level message, nothing sent</text>
+      <text x="605" y="288" text-anchor="middle" fill="#94a3b8" font-size="9">HubSpot 4xx/5xx → "Failed to submit. Please try again."</text>
+      <line x1="525" y1="150" x2="555" y2="225" stroke="#fb7185" stroke-width="1.4" marker-end="url(#ah2)"/>
+
+      <text x="25" y="345" fill="#475569" font-size="10">The honeypot field is named "website" and is filled invisibly; a bot that fills it gets a fake success and no submission.</text>
+    </svg>
+  </div>
+
+  <h2><span class="num">03</span>Read path and the clean-URL function</h2>
+  <div class="diagram-container">
+    <svg viewBox="0 0 1000 340">
+      <defs><marker id="ah3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#64748b"/></marker></defs>
+      <rect x="30" y="70" width="160" height="66" rx="9" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.4"/>
+      <text x="110" y="96" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">GET /get-quote</text>
+      <text x="110" y="114" text-anchor="middle" fill="#94a3b8" font-size="9">crawler or person</text>
+      <rect x="230" y="70" width="180" height="66" rx="9" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="1.4"/>
+      <text x="320" y="96" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">function rewrite</text>
+      <text x="320" y="114" text-anchor="middle" fill="#94a3b8" font-size="9">adds .html at the edge</text>
+      <rect x="450" y="70" width="170" height="66" rx="9" fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="1.4"/>
+      <text x="535" y="96" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">S3 object</text>
+      <text x="535" y="114" text-anchor="middle" fill="#94a3b8" font-size="9">get-quote.html</text>
+      <rect x="660" y="70" width="300" height="66" rx="9" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.4"/>
+      <text x="810" y="96" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">Static HTML, fully rendered</text>
+      <text x="810" y="114" text-anchor="middle" fill="#94a3b8" font-size="9">no hydration required to read the page</text>
+      <line x1="190" y1="103" x2="225" y2="103" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah3)"/>
+      <line x1="410" y1="103" x2="445" y2="103" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah3)"/>
+      <line x1="620" y1="103" x2="655" y2="103" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah3)"/>
+      <text x="30" y="230" fill="#475569" font-size="10">next.config.ts has output: "export" — every route is prerendered at build time. There is no origin server to render anything.</text>
+      <text x="30" y="250" fill="#475569" font-size="10">15 city service-area pages, homepage, reviews placeholder, quote form, privacy. Unknown paths get a branded 404.</text>
+      <text x="30" y="270" fill="#475569" font-size="10">Cache: CloudFront default TTL, assets hashed by Next, HTML revalidated by invalidation on deploy.</text>
+    </svg>
+  </div>
+
+  <h2><span class="num">04</span>Build and deploy</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot emerald"></div><h3>The pipeline</h3></div>
+      <ul>
+        <li><b>Trigger</b>: push to <b>master</b> (the workflow originally watched <code>main</code> and would never have fired — fixed).</li>
+        <li><b>Steps</b>: install → lint → <code>next build</code> with static export → <code>aws s3 sync</code> → CloudFront invalidation.</li>
+        <li><b>Secrets present and working</b>: <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>CLOUDFRONT_DISTRIBUTION_ID</code>.</li>
+        <li><b>Uploads excluded</b>: the sync excludes <code>uploads/*</code> so a deploy cannot wipe another subsystem's objects.</li>
+      </ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Manual steps that remain</h3></div>
+      <ul>
+        <li><b>DNS at Porkbun</b> — apex and www records are hand-entered; there is no API credential for the registrar.</li>
+        <li><b>WAF changes</b> — rate-limit rules are console/CLI edits, not in the repo.</li>
+        <li><b>CloudFront function</b> — <code>clean-url-rewrite</code> is deployed outside the pipeline; a change to it is a manual publish.</li>
+        <li><b>Rollback</b> — rebuild an earlier commit and push. No artefacts retained.</li>
+      </ul></div>
+  </div>
+
+  <h2><span class="num">05</span>Security boundaries</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot rose"></div><h3>Public by design</h3></div>
+      <ul><li>Every page, including the 15 city pages and the quote form. It is a lead-generation site; there is no client area and no login.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot rose"></div><h3>Gated genuinely</h3></div>
+      <ul><li><b>Origin</b> — private bucket behind OAC; only CloudFront reaches it.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot rose"></div><h3>Enforced, live-verified</h3></div>
+      <ul>
+        <li><b>Security headers</b> — HSTS (1 year, includeSubDomains, preload), X-Frame-Options DENY, nosniff, referrer-policy strict-origin-when-cross-origin, XSS protection. Confirmed on the wire 2026-10-29.</li>
+        <li><b>WAF rate limit</b> — <code>junkthatcar-rate-limit</code> ACL on the distribution (2,000 requests / 5 minutes per IP).</li>
+      </ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Not protected, stated plainly</h3></div>
+      <ul>
+        <li><b>The form endpoint</b> is public and unauthenticated by design — HubSpot's public API accepts browser posts. Spam defence is the honeypot plus WAF, not authentication.</li>
+        <li><b>No PII is stored by us</b>: the submission goes to HubSpot, and the site keeps nothing.</li>
+      </ul></div>
+  </div>
+
+  <h2><span class="num">06</span>Data and state</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot violet"></div><h3>Stores</h3></div>
+      <ul>
+        <li><b>S3</b> — the live site; authoritative for what a visitor sees.</li>
+        <li><b>GitHub</b> — source of truth for code and copy.</li>
+        <li><b>HubSpot</b> — every lead, with vehicle and address detail. The only PII store, and it belongs to the client relationship.</li>
+      </ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot violet"></div><h3>Authority</h3></div>
+      <ul><li>No database and no index file, so no mirrored state to drift. The lead record lives once, in HubSpot. Content lives once, in git, and is copied to S3 by CI.</li></ul></div>
+  </div>
+
+  <h2><span class="num">07</span>Failure order</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot rose"></div><h3>Fails loudly</h3></div>
+      <ul><li><b>Validation</b> stops the submit before anything is sent.</li><li><b>HubSpot rejection</b> shows an error rather than a false success.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Fails silently</h3></div>
+      <ul><li><b>HubSpot form GUID changed or form deleted</b> — submissions 4xx and every lead is lost while the page still looks healthy. No probe watches this.</li><li><b>A deploy that syncs while DNS is wrong</b> — nothing errors; the site simply serves stale or unreachable content for the propagation window.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot emerald"></div><h3>Degrades deliberately</h3></div>
+      <ul><li><b>WAF rate limit</b> trips before the origin does. A heavy legitimate burst from one IP is blocked rather than absorbed — chosen deliberately after the 403 incident.</li></ul></div>
+  </div>
+
+  <h2><span class="num">08</span>Cost shape</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Monthly, order of magnitude</h3></div>
+      <ul><li><b>~$7–8/month</b> total, of which <b>WAF is ~$6</b> — the rate-limit ACL is the single largest line on a site with almost no traffic.</li><li>S3 and CloudFront (PriceClass_100) are pennies at this volume. Domain ~$1.25/month at Porkbun.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>The lever</h3></div>
+      <ul><li><b>WAF</b>. Rate limiting is the feature that costs more than the hosting it protects, and it is worth knowing that before adding a second rule set. Client currently covers the recurring share.</li></ul></div>
+  </div>
+
+  <h2><span class="num">09</span>The parts that took longest</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot cyan"></div><h3>The 403 bug</h3></div>
+      <ul><li>Clean URLs 403'd because the S3 origin had no matching object and the WAF tripped on retries. Fixed with a viewer-request rewrite function, a branded 404, and a rate-limit ACL. Postmortem kept at <code>junkthatcar.pro-postmortem-403.md</code>.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot cyan"></div><h3>The workflow that could never fire</h3></div>
+      <ul><li><code>deploy.yml</code> watched <code>main</code>; the repo's branch is <code>master</code>. CI was green-by-absence for weeks. Every workflow trigger is now read from the repo, not assumed.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot cyan"></div><h3>Removing the API at export time</h3></div>
+      <ul><li>The form started as <code>/api/quote</code>. Static export cannot carry a route handler, so the call moved into the browser against HubSpot's public endpoint — the same decision later reused on the DLTS site.</li></ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot cyan"></div><h3>Testimonials that could not ship</h3></div>
+      <ul><li>The first build carried invented testimonials. Removed for FTC compliance and replaced with an honest placeholder; the restore path is documented in code comments.</li></ul></div>
+  </div>
+
+  <h2><span class="num">10</span>Open items and known limits</h2>
+  <div class="cards">
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Technical</h3></div>
+      <ul>
+        <li><b>No form probe</b> — nothing verifies weekly that a submission still lands. This is the highest-value gap on the site.</li>
+        <li><b>WAF and function changes live outside the repo</b>, so the running edge can drift from the code that claims to describe it.</li>
+        <li><b>Logo/favicon swap</b> still pending client approval; OG image regeneration follows it.</li>
+        <li><b>No stored artefacts</b> — rollback is a rebuild.</li>
+      </ul></div>
+    <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Business, not architecture</h3></div>
+      <ul>
+        <li><b>Marketplace listing</b> unpublished — the lead volume this architecture is built for has not started.</li>
+        <li><b>Operations arrangement</b> with the client is unsigned; leads currently have no agreed responder.</li>
+      </ul></div>
+  </div>
+
+  <div class="footer">
+    junkthatcar.pro · architecture document v1.0 · written 2026-10-29 · DLTS<br>
+    Every box on this page can be pointed at in the running system. Anything that cannot be, is in section 10.
+  </div>
+
+</div>
 </body>
 </html>
