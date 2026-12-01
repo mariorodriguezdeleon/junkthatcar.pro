@@ -1,8 +1,17 @@
 import type { MetadataRoute } from "next";
+import { DRAFT_MODE } from "@/lib/constants";
 
 export const dynamic = "force-static";
 
+/*
+ * Draft mode: the section pages are not built, so there is nothing honest to
+ * list. An empty urlset replaces a sitemap that would advertise dead URLs.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (DRAFT_MODE) {
+    return [];
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://junkthatcar.pro";
 
   return [

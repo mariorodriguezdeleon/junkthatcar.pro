@@ -1,20 +1,24 @@
+/*
+ * DRAFT MODE (set 2026-12-01): the site is parked while JTC is not operating.
+ * When true: only the placeholder home page is built (the other routes live in
+ * `src/app/_draft/`, which Next excludes from routing), the shell drops the nav
+ * and footer, and every page is noindex/nofollow. Flip to false, move the routes
+ * back out of `_draft/`, and push — CI redeploys the full site.
+ */
+export const DRAFT_MODE = true;
+
 export const SITE_BASE = {
   name: "Junk That Car",
   domain: "junkthatcar.pro",
   tagline: "We buy junk cars — fast, fair, and free towing.",
-  phone: process.env.NEXT_PUBLIC_PHONE || "(206) 395-9510",
+  // No phone number: the Google Voice line was cancelled 2026-12-01 (it only
+  // collected spam). Contact is email only until JTC is operating again.
   email: process.env.NEXT_PUBLIC_EMAIL || "info@junkthatcar.pro",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://junkthatcar.pro",
 } as const;
 
-/*
- * Phone: display form vs. dial form (RFC 3966).
- * tel: hrefs must be a pure dial string — no spaces, parens, or dashes.
- * Use SITE.phone for visible text and SITE.phoneHref for hrefs, everywhere.
- */
 export const SITE = {
   ...SITE_BASE,
-  phoneHref: `tel:${SITE_BASE.phone.replace(/[^\d+]/g, "")}`,
 } as const;
 
 export const NAV_LINKS = [

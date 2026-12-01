@@ -40,7 +40,6 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Contact</h4>
             <ul className="space-y-2 text-sm text-jtc-footer-muted">
-              <li>{SITE.phone}</li>
               <li>{SITE.email}</li>
             </ul>
           </div>
