@@ -3,12 +3,13 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
+import { DRAFT_MODE, SITE } from "@/lib/constants";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-export const metadata: Metadata = {
+const liveMetadata: Metadata = {
   title: {
     default: "Junk That Car — We Buy Junk Cars for Cash | Free Towing",
     template: "%s | Junk That Car",
@@ -39,14 +40,29 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+/*
+ * Draft mode (2026-12-01): JTC is not operating, so the site is parked.
+ * One placeholder page, no nav, no form, no phone number, and every response
+ * carries noindex/nofollow so nothing re-enters the index while it is idle.
+ * See DRAFT_MODE in src/lib/constants.ts.
+ */
+const draftMetadata: Metadata = {
+  ...liveMetadata,
+  title: `${SITE.name} — site in progress`,
+  description: `${SITE.name} is not operating at the moment. This site is intentionally offline until it is.`,
+  robots: { index: false, follow: false, nocache: true },
+};
+
+export const metadata: Metadata = DRAFT_MODE ? draftMetadata : liveMetadata;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-brand-950 text-slate-100">
-        <JsonLd />
-        <Header />
+        {!DRAFT_MODE && <JsonLd />}
+        {!DRAFT_MODE && <Header />}
         <main className="flex-1">{children}</main>
-        <Footer />
+        {!DRAFT_MODE && <Footer />}
       </body>
     </html>
   );

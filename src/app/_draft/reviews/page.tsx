@@ -54,12 +54,12 @@ export default function ReviewsPage() {
         </p>
         <p className="mt-4 text-jtc-slate leading-relaxed">
           In the meantime: free towing, cash on pickup, and a quote that
-          doesn&apos;t change when the truck shows up. Call{" "}
+          doesn&apos;t change when the truck shows up. Email us at{" "}
           <a
-            href={SITE.phoneHref}
+            href={`mailto:${SITE.email}`}
             className="font-semibold text-brand-800 hover:text-brand-500 transition-colors"
           >
-            {SITE.phone}
+            {SITE.email}
           </a>{" "}
           and hold us to it.
         </p>

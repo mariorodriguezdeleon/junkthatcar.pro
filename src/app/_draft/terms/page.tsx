@@ -67,7 +67,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-semibold text-white mb-3">7. Contact</h2>
           <p className="text-slate-300 leading-relaxed">
-            Questions about these terms? Contact us at {SITE.email} or {SITE.phone}.
+            Questions about these terms? Contact us at {SITE.email}.
           </p>
         </section>
       </div>

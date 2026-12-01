@@ -6,7 +6,6 @@ export default function JsonLd() {
     "@type": "LocalBusiness",
     name: SITE.name,
     url: SITE.url,
-    telephone: SITE.phone,
     email: SITE.email,
     description:
       "We buy junk cars for cash in the Seattle metro area. Free towing, instant quotes, same-day pickup. Any condition — running, wrecked, or totaled.",

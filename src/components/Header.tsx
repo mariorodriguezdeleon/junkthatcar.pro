@@ -30,12 +30,6 @@ export default function Header() {
                 {link.label}
               </Link>
             ))}
-            <a
-              href={SITE.phoneHref}
-              className="ml-3 px-3 py-2 rounded-lg text-sm font-medium text-brand-800 hover:text-brand-500 transition-colors whitespace-nowrap"
-            >
-              {SITE.phone}
-            </a>
             <Link
               href="/get-quote"
               className="ml-1 px-4 py-2 rounded-lg text-sm font-semibold bg-brand-500 text-jtc-charcoal hover:bg-brand-800 hover:text-white transition-colors"
